@@ -1,17 +1,12 @@
-"""Chaque route a un test nominal et un test de refus (non connecté, formulaire invalide, introuvable)."""
+"""Ce qui est commun à tout le site : en-têtes, erreurs, santé, PWA."""
+
+from concurrent.futures import ThreadPoolExecutor
 
 from app import config
 
 
-def test_accueil(client):
-    r = client.get("/")
-    assert r.status_code == 200
-    assert config.TITLE in r.text
-    assert "/static/css/app.css?v=" in r.text
-
-
 def test_entetes_de_securite(client):
-    h = client.get("/").headers
+    h = client.get("/code").headers
     assert "default-src 'self'" in h["content-security-policy"]
     assert "unsafe-inline" not in h["content-security-policy"]
     assert h["x-content-type-options"] == "nosniff"
@@ -24,7 +19,7 @@ def test_statique_versionne_immuable(client):
 
 def test_introuvable(client):
     r = client.get("/nulle-part")
-    assert r.status_code == 404 and "Rien ici" in r.text
+    assert r.status_code == 404 and "existe pas ou plus" in r.text and "Not Found" not in r.text
 
 
 def test_introuvable_htmx(client):
@@ -44,7 +39,7 @@ def test_robots(client, monkeypatch):
     assert "Allow: /" in client.get("/robots.txt").text
     monkeypatch.setattr(config, "PUBLIC", False)
     assert "Disallow: /" in client.get("/robots.txt").text
-    assert client.get("/").headers["x-robots-tag"].startswith("noindex")
+    assert client.get("/code").headers["x-robots-tag"].startswith("noindex")
 
 
 def test_pwa(client):
@@ -52,3 +47,20 @@ def test_pwa(client):
     assert m.status_code == 200 and m.json()["name"] == config.TITLE
     sw = client.get("/sw.js")
     assert sw.status_code == 200 and sw.headers["cache-control"] == "no-cache"
+
+
+def test_envoi_trop_lourd(client):
+    r = client.post("/objets", content=b"x", headers={"content-length": str(16 * 1024 * 1024)})
+    assert r.status_code == 413 and "15 Mo" in r.text
+
+
+def test_adresse_abimee(logged):
+    assert logged("Léa").get("/objets/abc").status_code == 404
+
+
+def test_requetes_simultanees(logged, add_item):
+    """FastAPI répartit une requête sur plusieurs threads : la connexion SQLite doit le supporter."""
+    add_item("Karim", "Perceuse")
+    c = logged("Léa")
+    with ThreadPoolExecutor(8) as pool:
+        assert {r.status_code for r in pool.map(lambda _: c.get("/"), range(40))} == {200}

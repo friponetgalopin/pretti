@@ -1,23 +1,23 @@
-"""Configuration : uniquement des variables d'environnement __P___*, avec des défauts pour le dev.
+"""Configuration : uniquement des variables d'environnement PRETTI_*, avec des défauts pour le dev.
 
 En prod, stack-deploy les pose dans l'unité systemd (DATA_DIR, PORT, BASE_URL) ;
-les secrets applicatifs vont dans /home/__p__/env (voir la référence deploy du skill).
+les secrets applicatifs vont dans /home/pretti/env (voir la référence deploy du skill).
 """
 
 import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-PREFIX = "__P___"
+PREFIX = "PRETTI_"
 
 
 def env(name: str, default: str = "") -> str:
     return os.environ.get(PREFIX + name, default)
 
 
-TITLE = "__titre__"
+TITLE = "Pretti"
 DATA_DIR = Path(env("DATA_DIR", "data"))
-DB_PATH = DATA_DIR / "__p__.sqlite3"
+DB_PATH = DATA_DIR / "pretti.sqlite3"
 HOST = env("HOST", "127.0.0.1")
 PORT = int(env("PORT", "8000"))
 BASE_URL = env("BASE_URL", f"http://localhost:{PORT}")

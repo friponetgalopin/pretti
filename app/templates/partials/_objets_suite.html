@@ -1,0 +1,7 @@
+{% from "macros.html" import card %}
+{% for item in items %}{{ card(item, item.distance|distance_fr if item.distance is not none else "chez " ~ item.owner) }}{% endfor %}
+{% if more %}
+<li class="shelf-more">
+  <button class="btn" type="button" hx-get="/partials/objets?{{ {'q': q, 'tag': tag, 'page': page + 1}|urlencode }}" hx-target="closest li" hx-swap="outerHTML">Voir plus</button>
+</li>
+{% endif %}

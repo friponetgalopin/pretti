@@ -1,0 +1,16 @@
+{% extends "cadre.html" %}
+{% from "macros.html" import card %}
+{% block title %}Mes objets — Pretti{% endblock %}
+{% block main %}
+<div class="stack-m">
+  <h1>Mes objets</h1>
+  {% if items %}
+  <ul class="shelf">{% for item in items %}{{ card(item, item.tags|join(", ")) }}{% endfor %}</ul>
+  {% else %}
+  <div class="empty stack-s">
+    <p>Rien à prêter pour l'instant. L'appareil à raclette au fond du placard, par exemple ?</p>
+    <a class="btn btn-primary" href="/objets/nouveau">Ajouter un objet</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

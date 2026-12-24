@@ -1,0 +1,103 @@
+/* Étiquettes, cartes, fiche d'un objet et prêts. Couches et tokens : app.css. */
+@layer components {
+  /* Étiquette en carton : une pointe à gauche et un trou pour la ficelle. Sert aux tags (lien, filtre, case à cocher). */
+  .tags { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+  .tags-scroll {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3);
+    &::-webkit-scrollbar { display: none; }
+  }
+  .tag {
+    position: relative; flex: none; display: flex; align-items: center; min-height: var(--tap); border-radius: 4px;
+    color: var(--color-ink); text-decoration: none; cursor: pointer;
+    & > span {
+      padding: 0.4rem 0.8rem 0.4rem 1.7rem; font: 600 var(--step-0) / 1.3 var(--font-hand);
+      background: radial-gradient(circle at 1.05rem 50%, var(--color-paper) 0 0.24rem, transparent 0.27rem), var(--color-butter);
+      clip-path: polygon(0.8rem 0, 100% 3%, calc(100% - 2px) 97%, 0.8rem 100%, 0 50%);
+    }
+    & input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    &:has(:checked) > span { background-color: var(--color-accent); color: var(--color-surface); }
+    &:has(:focus-visible) { outline: 3px solid var(--color-accent); }
+  }
+
+  .search { display: grid; gap: var(--space-2); }
+  .search-input { min-height: 3.5rem; }
+
+  /* Photo d'un objet ; sans photo, un dessin sur un fond de la couleur de son premier tag */
+  .picture {
+    position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--tint); overflow: hidden;
+    & img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  .doodle { width: 62%; height: 62%; fill: none; stroke: var(--color-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tint-cuisine, .tint-livres, .tint-carton { --tint: var(--tint-butter); }
+  .tint-electromenager, .tint-sport { --tint: var(--tint-sky); }
+  .tint-bricolage, .tint-multimedia { --tint: var(--tint-lilac); }
+  .tint-jardin, .tint-camping { --tint: var(--tint-mint); }
+  .tint-menage, .tint-enfants, .tint-jeux, .tint-fete { --tint: var(--tint-pink); }
+
+  .shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); padding-top: var(--space-2); }
+  .shelf-more { grid-column: 1 / -1; text-align: center; }
+  .card {
+    position: relative; display: block; height: 100%; padding: var(--space-2) var(--space-2) var(--space-3);
+    background: var(--color-surface); color: var(--color-ink); text-decoration: none; border: 1px solid var(--color-gingham);
+    transition: rotate 0.25s var(--ease);
+    &::before {
+      content: ""; position: absolute; z-index: 1; top: -10px; left: 50%; width: 4.5rem; height: 1.25rem; translate: -50% 0; rotate: -3deg;
+      background: repeating-linear-gradient(90deg, var(--color-surface) 0 3px, transparent 0 10px), var(--color-gingham); opacity: 0.85;
+    }
+    &:hover { rotate: 0deg; }
+  }
+  .shelf > :nth-child(odd) .card { rotate: -1deg; }
+  .shelf > :nth-child(3n) .card { rotate: 1.2deg; &::before { rotate: 4deg; } }
+  .card-title { display: block; margin-top: var(--space-2); font: 700 var(--step-0) / 1.25 var(--font-hand); }
+  .card-note { display: block; font-size: var(--step--1); color: var(--color-mute); }
+  .stamp {
+    position: absolute; z-index: 2; top: var(--space-4); right: var(--space-3); rotate: 8deg; padding: 0.1rem 0.6rem; background: var(--color-surface);
+    border: var(--stroke) solid var(--color-accent); border-radius: var(--radius); color: var(--color-accent); font: 700 var(--step-0) / 1.5 var(--font-hand);
+  }
+
+  .sheet { display: grid; gap: var(--space-4); }
+  .sheet-photo { position: relative; & .picture { aspect-ratio: 4 / 3; border: var(--stroke) solid var(--color-ink); border-radius: var(--radius); } }
+  .prose { white-space: pre-line; max-width: 34rem; }
+  .owner { display: flex; gap: var(--space-3); align-items: center; }
+
+  .photo-field {
+    position: relative; display: grid; place-items: center; min-height: 8rem; overflow: hidden; cursor: pointer; background: var(--color-surface);
+    border: var(--stroke) dashed var(--color-ink); border-radius: var(--radius);
+    &:has(:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  }
+  .photo-preview { width: 100%; max-height: 18rem; object-fit: cover; }
+  .photo-label { padding: var(--space-3); font: 700 var(--step-0) / 1.3 var(--font-hand); }
+
+  /* Grande étiquette des écrans d'entrée : la même forme que le logo, une maison percée d'un trou */
+  .tag-panel {
+    --roof: 4.5rem;
+    position: relative; width: min(100%, 26rem); padding: calc(var(--roof) + var(--space-3)) var(--space-4) var(--space-4);
+    background: radial-gradient(circle at 50% 3rem, var(--color-gingham) 0 0.6rem, var(--color-ink) 0.62rem 0.75rem, transparent 0.8rem), var(--color-surface);
+    clip-path: polygon(50% 0, 100% var(--roof), 100% 100%, 0 100%, 0 var(--roof));
+    & h1 { text-align: center; }
+  }
+  .people { display: grid; gap: var(--space-2); }
+  .person {
+    display: flex; gap: var(--space-3); align-items: center; width: 100%; padding: var(--space-2); text-align: left; cursor: pointer;
+    background: none; border: var(--stroke) solid var(--color-line); border-radius: var(--radius);
+    &:hover { border-color: var(--color-ink); background: var(--tint-butter); }
+    & strong { display: block; font: 700 var(--step-1) / 1.2 var(--font-hand); }
+  }
+  .tag-panel > .btn { width: 100%; }
+
+  .loan {
+    display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-3); background: var(--color-surface);
+    border: var(--stroke) solid var(--color-ink); border-radius: var(--radius);
+    &.is-past { grid-template-columns: 3rem minmax(0, 1fr); border-color: var(--color-line); padding: var(--space-2); }
+    & .btn { padding-inline: var(--space-3); }
+    & blockquote { padding-left: var(--space-2); border-left: 3px solid var(--color-butter); }
+  }
+  .contact { display: inline-flex; align-items: center; min-height: var(--tap); font: 700 var(--step-1) / 1.2 var(--font-hand); overflow-wrap: anywhere; }
+
+  @media (min-width: 48rem) {
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-5) var(--space-4); }
+    .tags-scroll { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+    .sheet { grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: start; }
+    .search { max-width: 44rem; }
+  }
+}

@@ -1,0 +1,5 @@
+{% if places %}
+<ul class="suggestions">
+  {% for p in places %}<li><button type="button" data-label="{{ p.label }}">{{ p.label }}</button></li>{% endfor %}
+</ul>
+{% endif %}

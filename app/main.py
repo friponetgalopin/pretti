@@ -1,16 +1,20 @@
 """Application : montages, en-têtes de sécurité et de cache, santé, robots, PWA."""
 
 from contextlib import asynccontextmanager
+from http import HTTPStatus
 from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import FastAPI, Request
-from fastapi.exceptions import HTTPException
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi import FastAPI, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import HTTPException, RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import config, db
-from app.routes import public
+from app import acces, config, db
+from app.auth import LoginRequired
+from app.routes import entree, objets, prets
 from app.web import STATIC, is_htmx, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
@@ -40,7 +44,35 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-app.include_router(public.router)
+for zone in (entree, objets, prets):
+    app.include_router(zone.router)
+
+MAX_BODY = 15 * 1024 * 1024  # une photo de téléphone pleine taille ; même limite dans app.js (composant photo)
+
+
+def send_to(request: Request, page: str):
+    """Renvoie vers le code ou le choix du prénom, puis de retour à la page demandée."""
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": "Accès refusé."}, status_code=401)
+    if is_htmx(request):
+        return Response(headers={"HX-Redirect": page})
+    back = f"?next={quote(request.url.path)}" if request.method == "GET" and request.url.path != "/" else ""
+    return RedirectResponse(page + back, status_code=303)
+
+
+@app.middleware("http")
+async def lock(request: Request, call_next):
+    if not await run_in_threadpool(acces.allowed, request):
+        return send_to(request, "/code")
+    size = request.headers.get("content-length", "0")
+    if not size.isdecimal() or int(size) > MAX_BODY:
+        return await http_error(request, HTTPException(413, "Photo trop lourde : 15 Mo au maximum."))
+    return await call_next(request)
+
+
+@app.exception_handler(LoginRequired)
+async def login_required(request: Request, _exc: LoginRequired):
+    return send_to(request, "/connexion")
 
 
 @app.middleware("http")
@@ -60,13 +92,25 @@ async def headers(request: Request, call_next):
     return response
 
 
+def error_text(exc: StarletteHTTPException) -> str:
+    """Le message écrit dans la route ; jamais le texte anglais par défaut de Starlette (« Not Found »)."""
+    if exc.detail != HTTPStatus(exc.status_code).phrase:
+        return str(exc.detail)
+    return "Cette page n'existe pas ou plus." if exc.status_code == 404 else "Cette action n'est pas possible."
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, _exc: RequestValidationError):  # /objets/abc, ?page=x : adresse abîmée
+    return await http_error(request, HTTPException(404))
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, exc: HTTPException):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
     if is_htmx(request):  # app.js affiche un toast à partir de ce texte
-        return PlainTextResponse(str(exc.detail), status_code=exc.status_code)
-    return render(request, "erreur.html", status_code=exc.status_code, code=exc.status_code)
+        return PlainTextResponse(error_text(exc), status_code=exc.status_code)
+    return render(request, "erreur.html", status_code=exc.status_code, code=exc.status_code, detail=error_text(exc))
 
 
 @app.exception_handler(Exception)
@@ -112,8 +156,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#fbfbf9",
-        "theme_color": "#fbfbf9",
+        "background_color": "#e8f2f8",
+        "theme_color": "#e8f2f8",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")

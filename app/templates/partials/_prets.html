@@ -1,0 +1,42 @@
+{% from "macros.html" import picture, button %}
+{% macro action(loan, name, label, kind="", confirm=None) -%}
+<form method="post" action="/prets/{{ loan.id }}/{{ name }}" hx-post="/prets/{{ loan.id }}/{{ name }}" hx-target="#prets" hx-disabled-elt="find button"{% if confirm %} hx-confirm="{{ confirm }}"{% endif %}>{{ button(label, kind) }}</form>
+{%- endmacro %}
+{% macro row(loan, side) -%}
+<li class="loan{% if loan.status not in ('demande', 'accepte') %} is-past{% endif %}">
+  {{ picture(loan) }}
+  <div class="stack-s">
+    <p>{% if side == "owner" %}<strong>{{ loan.other_name }}</strong>
+      {{ {"demande": "voudrait", "accepte": "a emprunté", "refuse": "voulait", "annule": "ne veut plus", "rendu": "a rendu"}[loan.status] }}
+      <strong>{{ loan.item_name }}</strong>
+      {% else %}<strong>{{ loan.item_name }}</strong>
+      {{ {"demande": "demandé à", "accepte": "prêté par", "refuse": "refusé par", "annule": "demandé puis annulé, à", "rendu": "rendu à"}[loan.status] }}
+      <strong>{{ loan.other_name }}</strong>{% endif %}</p>
+    <p class="small muted">{{ loan.updated_at|date_fr }}, {{ loan.other_address }}</p>
+    {% if loan.message and loan.status in ("demande", "accepte") %}<blockquote>{{ loan.message }}</blockquote>{% endif %}
+    {% if loan.status == "accepte" %}<p><a class="contact" href="{{ loan.other_contact|contact_href }}">{{ loan.other_contact }}</a></p>{% endif %}
+    <div class="cluster">
+      {% if side == "owner" and loan.status == "demande" %}
+      {{ action(loan, "accepter", "Prêter", "primary") }}{{ action(loan, "refuser", "Refuser", confirm="Refuser la demande de " ~ loan.other_name ~ " ?") }}
+      {% elif side == "owner" and loan.status == "accepte" %}
+      {{ action(loan, "rendu", "C'est revenu", "primary", "« " ~ loan.item_name ~ " » est bien revenu chez toi ?") }}
+      {% elif side == "borrower" and loan.status == "demande" %}
+      {{ action(loan, "annuler", "Annuler ma demande", confirm="Annuler ta demande pour « " ~ loan.item_name ~ " » ?") }}
+      {% endif %}
+    </div>
+  </div>
+</li>
+{%- endmacro %}
+<div class="two-columns">
+  <section class="stack-m">
+    <h2>On m'emprunte</h2>
+    {% if received %}<ul class="stack-m">{% for loan in received %}{{ row(loan, "owner") }}{% endfor %}</ul>
+    {% else %}<div class="empty stack-s"><p>Personne ne t'a encore rien demandé.</p><a class="btn" href="/objets/nouveau">Ajouter un objet</a></div>{% endif %}
+  </section>
+  <section class="stack-m">
+    <h2>J'emprunte</h2>
+    {% if asked %}<ul class="stack-m">{% for loan in asked %}{{ row(loan, "borrower") }}{% endfor %}</ul>
+    {% else %}<div class="empty stack-s"><p>Tu n'as rien demandé pour l'instant.</p><a class="btn" href="/">Voir ce que prêtent tes voisins</a></div>{% endif %}
+  </section>
+</div>
+{% if request.headers.get("HX-Request") %}{% with oob = True %}{% include "partials/_pastille.html" %}{% endwith %}{% endif %}

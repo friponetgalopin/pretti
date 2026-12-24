@@ -10,9 +10,19 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)
 
-- [ ] [S] Remplir PITCH.md et initialiser le projet (STACK.md §17)
-- [ ] [S] Plan de design (couleurs, polices, mise en page) et écran de référence
+- [ ] [XS] Relire PITCH.md : auteur et rubriques « À confirmer »
+- [ ] [XS] Donner le code d'accès à 5 voisins et leur faire ajouter un objet
+- [ ] [S] Notifications sur le téléphone (demande reçue, demande acceptée) — aujourd'hui, seulement une pastille dans l'app (STACK.md §11)
 
 ## Améliorations
 
+- [ ] [XS] Reporter dans le boilerplate : `check_same_thread=False`, préchargement des polices, `uv run shot` connecté (COLLABORATION 2026-12-24)
+- [ ] [S] Supprimer son compte
+- [ ] [S] Page « hors ligne » dans l'app installée, au lieu de l'erreur du navigateur
+- [ ] [XS] Retirer la photo d'un objet sans la remplacer
+- [ ] [S] Réduire la photo sur le téléphone avant l'envoi (jusqu'à 15 Mo envoyés aujourd'hui)
+
 ## Pistes long terme
+
+- [ ] [M] Vraie connexion par lien e-mail, si le code circule au-delà de gens qui se connaissent (demande un SMTP)
+- [ ] [L] Plusieurs quartiers, chacun avec son code

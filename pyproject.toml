@@ -1,17 +1,18 @@
 [project]
-name = "__p__"
+name = "pretti"
 version = "0.1.0"
-description = "__titre__"
+description = "Pretti : prêter et emprunter des objets entre voisins"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "jinja2>=3.1",
     "python-multipart>=0.0.12",
+    "pillow>=11",
 ]
 
 [project.scripts]
-__p__  = "app.cli:main"     # CLI de prod : serve, init (appelée par systemd et stack-deploy)
+pretti  = "app.cli:main"     # CLI de prod : serve, init (appelée par systemd et stack-deploy)
 dev    = "app.tasks:dev"     # serveur local, rechargement auto, http://localhost:8000
 check  = "app.tasks:check"   # ruff + tests : exactement ce que lance la CI
 test   = "app.tasks:test"    # tests seuls (arguments passés à pytest)

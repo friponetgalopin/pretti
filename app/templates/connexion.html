@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Qui es-tu ? — Pretti{% endblock %}
+{% block body %}
+<main class="door">
+  <div class="tag-panel stack-m">
+    <h1>Qui es-tu ?</h1>
+    <form method="post" action="/connexion">
+      <input type="hidden" name="next" value="{{ next }}">
+      <ul class="people">
+        {% for u in users %}
+        <li><button class="person" name="user_id" value="{{ u.id }}">
+          <span class="avatar" aria-hidden="true">{{ u.name[0]|upper }}</span>
+          <span><strong>{{ u.name }}</strong><span class="small muted">{{ u.address }}</span></span>
+        </button></li>
+        {% endfor %}
+      </ul>
+    </form>
+    <a class="btn" href="/inscription">Je suis nouveau ici</a>
+  </div>
+</main>
+{% endblock %}

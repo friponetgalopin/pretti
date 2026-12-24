@@ -1,0 +1,15 @@
+{# Champs communs à l'inscription et au profil #}
+{{ field("name", "Ton prénom", values.name or "", error=errors.name, required=True, autocomplete="given-name", maxlength=40) }}
+<div x-data="address">
+  <label class="field{% if errors.address %} has-error{% endif %}">
+    <span class="field-label">Ta rue et ta ville</span>
+    <input name="address" value="{{ values.address or '' }}" required maxlength="120" autocomplete="off" x-ref="input"
+           hx-get="/partials/adresses" hx-trigger="input changed delay:300ms" hx-target="#adresses" hx-sync="this:replace"
+           {% if errors.address %}aria-invalid="true" aria-describedby="address-error"{% endif %}>
+    {% if errors.address %}<span class="field-error" id="address-error">{{ errors.address }}</span>
+    {% else %}<span class="field-hint">Le numéro n'est jamais gardé. Tes voisins voient la rue.</span>{% endif %}
+  </label>
+  <div id="adresses" x-ref="list" x-on:click="pick" aria-live="polite"></div>
+</div>
+{{ field("contact", "Ton téléphone ou ton e-mail", values.contact or "", error=errors.contact, required=True, maxlength=120,
+         hint="Montré seulement à la personne avec qui un prêt est en cours.") }}

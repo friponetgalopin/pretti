@@ -1,8 +1,6 @@
-# __titre__
+# Pretti
 
-> Modèle non initialisé : `python3 scripts/init_project.py <nom> --titre "…"` (STACK.md §17).
-
-`https://__domaine__` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
+`https://pretti.ebgn.fr` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
 
 ## Lancer en local
 
@@ -24,6 +22,17 @@ La base SQLite est dans `data/`, créé au premier lancement : le supprimer repa
 | `uv run shot` | captures 390×844 et 1280×800 dans `shots/` (la première fois : `uv run playwright install chromium`) |
 | `uv run vendor` | télécharge et vérifie les libs JS listées dans `vendor.toml` |
 | `git push` sur `main` | vérifie puis met en ligne (STACK.md §13) |
+
+## Code d'accès
+
+Tout le site est derrière un code de 6 caractères, tiré au hasard au premier démarrage. L'afficher : `uv run pretti code`
+en local ; en prod :
+
+```
+ssh -t root@<IP du VPS> "runuser -u pretti -- env HOME=/home/pretti PRETTI_DATA_DIR=/home/pretti/data bash -c 'cd /home/pretti/app && uv run --frozen --no-dev pretti code'"
+```
+
+`code --nouveau` en tire un autre : tout le monde devra le saisir.
 
 ## Prendre en main
 

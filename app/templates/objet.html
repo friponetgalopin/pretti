@@ -1,0 +1,38 @@
+{% extends "cadre.html" %}
+{% from "macros.html" import picture, button %}
+{% block title %}{{ item.name }} — Pretti{% endblock %}
+{% block main %}
+<article class="sheet">
+  <div class="sheet-photo">{{ picture(item, large=True) }}{% if item.lent %}<span class="stamp">Prêté</span>{% endif %}</div>
+  <div class="stack-m">
+    <div class="stack-s">
+      <h1>{{ item.name }}</h1>
+      <ul class="tags">{% for t in item.tags %}<li><a class="tag" href="/?{{ {'tag': t}|urlencode }}"><span>{{ t }}</span></a></li>{% endfor %}</ul>
+    </div>
+    {% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
+    {% if item.user_id == user.id %}
+    <div class="cluster" x-data="confirmation">
+      <a class="btn btn-primary" href="/objets/{{ item.id }}/modifier">Modifier</a>
+      <form method="post" action="/objets/{{ item.id }}/supprimer" x-on:submit="ask"
+            data-confirm="Supprimer « {{ item.name }} » ? Les demandes en attente seront supprimées aussi.">{{ button("Supprimer", "quiet") }}</form>
+    </div>
+    {% else %}
+    <p class="owner"><span class="avatar" aria-hidden="true">{{ item.owner[0]|upper }}</span>
+      <span><strong>{{ item.owner }}</strong><br>{{ item.address }}{% if item.distance is not none %} <span class="muted">({{ item.distance|distance_fr }})</span>{% endif %}</span></p>
+    {% if loan and loan.status == "demande" %}
+    <div class="note stack-s"><p>Ta demande est envoyée. {{ item.owner }} n'a pas encore répondu.</p><a class="btn" href="/prets">Voir mes prêts</a></div>
+    {% elif loan %}
+    <div class="note stack-s"><p>Tu l'as emprunté. {{ item.owner }} notera le retour quand tu l'auras rendu.</p><a class="btn" href="/prets">Voir mes prêts</a></div>
+    {% elif item.lent %}
+    <p class="note">Un autre voisin l'a emprunté. Il sera de nouveau disponible à son retour.</p>
+    {% else %}
+    <form class="stack-m" method="post" action="/objets/{{ item.id }}/demander">
+      <label class="field"><span class="field-label">Un mot pour {{ item.owner }}</span>
+        <textarea name="message" rows="3" maxlength="300" placeholder="Bonjour ! J'en aurais besoin samedi, je le rapporte dimanche."></textarea></label>
+      {{ button("Demander à " ~ item.owner) }}
+    </form>
+    {% endif %}
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

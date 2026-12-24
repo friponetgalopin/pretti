@@ -1,0 +1,31 @@
+{% extends "cadre.html" %}
+{% from "macros.html" import field, button, picture %}
+{% block title %}{{ "Modifier" if item.id else "Ajouter" }} un objet — Pretti{% endblock %}
+{% block main %}
+<form class="narrow stack-m" method="post" enctype="multipart/form-data" action="{{ '/objets/%d/modifier'|format(item.id) if item.id else '/objets' }}">
+  <h1>{{ "Modifier" if item.id else "Tu prêtes quoi ?" }}</h1>
+  <div x-data="photo">
+    <label class="photo-field">
+      <input class="visually-hidden" type="file" name="photo" accept="image/jpeg,image/png,image/webp" x-on:change="preview">
+      <img class="photo-preview" alt="Aperçu de ta photo" x-show="url" x-cloak x-bind:src="url">
+      {% if item.photo and item.id %}<img class="photo-preview" alt="Photo actuelle" src="/photos/{{ item.photo }}" x-show="empty">{% endif %}
+      <span class="photo-label" x-show="empty">{% if item.photo and item.id %}Changer la photo{% else %}Ajouter une photo <span class="muted">(facultatif)</span>{% endif %}</span>
+      <span class="photo-label" x-show="url" x-cloak>Changer la photo</span>
+    </label>
+    <p class="field-error" role="alert" x-show="error" x-text="error" x-cloak></p>
+    {% if errors.photo %}<p class="field-error">{{ errors.photo }}</p>{% endif %}
+  </div>
+  {{ field("name", "Nom de l'objet", item.name or "", error=errors.name, required=True, maxlength=60, autocomplete="off") }}
+  <fieldset class="field{% if errors.tags %} has-error{% endif %}">
+    <legend class="field-label">Tags</legend>
+    <div class="tags">
+      {% for t in base_tags %}<label class="tag"><input type="checkbox" name="tag" value="{{ t }}"{% if t in (item.tags or []) %} checked{% endif %}><span>{{ t }}</span></label>{% endfor %}
+    </div>
+    {% if errors.tags %}<p class="field-error">{{ errors.tags }}</p>{% endif %}
+  </fieldset>
+  {{ field("extra", "Autres tags", extra, maxlength=120, autocomplete="off", hint="Sépare-les par des virgules.") }}
+  <label class="field"><span class="field-label">Bon à savoir</span>
+    <textarea name="description" rows="3" maxlength="500" placeholder="État, accessoires, ce qu'il faut rapporter avec">{{ item.description or "" }}</textarea></label>
+  {{ button("Enregistrer" if item.id else "Ajouter l'objet") }}
+</form>
+{% endblock %}

@@ -16,8 +16,10 @@ def test_init_idempotent_sans_perte(tmp_path, monkeypatch):
     old.close()
 
     db.init()
+    conn = db.connect()
+    access_code = db.setting(conn, "access_code")
     db.init()
 
-    conn = db.connect()
     assert db.setting(conn, "code") == "ABC123"
+    assert len(access_code) == 6 and db.setting(conn, "access_code") == access_code  # créé une fois, puis gardé
     conn.close()

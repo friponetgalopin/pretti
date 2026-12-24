@@ -1,0 +1,20 @@
+{# Cadre des écrans d'un voisin connecté : bandeau vichy, contenu, navigation au pouce. #}
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block body %}
+<header class="band">
+  <div class="band-inner">
+    <a class="brand" href="/"><img src="{{ static('icons/icon.svg') }}" alt="" width="40" height="40">Pretti</a>
+    <a class="avatar" href="/profil" aria-label="Mon profil ({{ user.name }})">{{ user.name[0]|upper }}</a>
+  </div>
+</header>
+<main class="page">{% block main %}{% endblock %}</main>
+<nav class="nav" aria-label="Navigation principale">
+  {% for href, name, label in [("/", "maison", "Autour"), ("/prets", "echange", "Prêts"), ("/mes-objets", "carton", "Mes objets"), ("/objets/nouveau", "plus", "Ajouter")] %}
+  <a href="{{ href }}"{% if request.url.path == href %} aria-current="page"{% endif %}>
+    {{ icon(name) }}<span>{{ label }}</span>
+    {% if name == "echange" %}{% include "partials/_pastille.html" %}{% endif %}
+  </a>
+  {% endfor %}
+</nav>
+{% endblock %}

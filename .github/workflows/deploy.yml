@@ -4,6 +4,5 @@ name: deploy
 on: { push: {}, workflow_dispatch: {} }
 jobs:
   deploy:
-    if: github.repository != 'friponetgalopin/boilerplate'  # le modèle lui-même ne se déploie pas
     uses: friponetgalopin/boilerplate/.github/workflows/deploy-commun.yml@main  # toujours la dernière version (STACK.md §13)
     secrets: inherit

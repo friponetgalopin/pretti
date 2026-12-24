@@ -1,36 +1,40 @@
-# PITCH — __titre__
+# PITCH — Pretti
 
 <!-- Une page, écrite par la personne qui porte le projet. Claude ne la modifie pas sans le demander.
      Chaque rubrique en quelques phrases ; un exemple entre parenthèses, à remplacer. -->
 
 ## Auteur
 
-<!-- Qui porte le projet cette semaine. (Eliott) -->
+À compléter.
 
 ## Projet
 
-<!-- Nom et une phrase. (Iodej : choisir en deux minutes où déjeuner entre collègues.) -->
+Pretti : dire ce qu'on a chez soi et qu'on peut prêter, et emprunter des objets à ses voisins.
 
 ## Problème
 
-<!-- Ce qui ne va pas aujourd'hui, pour qui, et comment c'est contourné. (Chaque midi, 15 minutes de messages pour
-     décider du restaurant, et ceux qui ne répondent pas mangent seuls.) -->
+À confirmer : chacun achète une perceuse, un appareil à raclette ou une tente qui sert deux fois par an, alors qu'un
+voisin en a déjà. On ne sait pas qui a quoi, et on n'ose pas demander.
 
 ## Pour qui
 
-<!-- Les personnes précises qui vont l'utiliser : combien, où, avec quel appareil. (Les 8 personnes du bureau de
-     Nantes, sur téléphone, entre 11 h 30 et 12 h.) -->
+À confirmer : les voisins d'un même quartier à qui on donne le code d'accès. Sur téléphone, application installée
+(PWA).
 
 ## Version minimale
 
-<!-- Ce que fait le prototype, du point de vue de l'utilisateur, en 3 à 5 phrases ou étapes. Rien de plus. -->
+- Ajouter un objet qu'on peut prêter, avec des tags (électroménager, cuisine…) et une photo si on veut.
+- Donner une adresse approximative.
+- Voir les objets de ses voisins, du plus proche au plus lointain, et les filtrer par tag.
+- Demander un objet ; son propriétaire accepte ou refuse, puis note le retour.
+
+Look mignon, fait maison. Priorité à l'écran du téléphone.
 
 ## Fini quand
 
-<!-- Un critère mesurable qui clôt le prototype d'une semaine. (5 collègues ont voté trois midis de suite, et le
-     groupe proposé a été suivi au moins deux fois.) -->
+À confirmer (proposition) : 5 voisins ont ajouté au moins un objet, et 3 prêts sont allés de la demande au retour.
 
 ## Hors scope
 
-<!-- Ce qu'on ne fera pas cette semaine, même si c'est tentant. (Comptes utilisateurs, historique, notation des
-     restaurants, application mobile.) -->
+À confirmer (proposition) : paiement et caution, messagerie, notes et avis, plusieurs quartiers séparés, application
+iOS/Android.

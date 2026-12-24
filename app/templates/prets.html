@@ -1,0 +1,6 @@
+{% extends "cadre.html" %}
+{% block title %}Prêts — Pretti{% endblock %}
+{% block main %}
+<h1 class="visually-hidden">Prêts</h1>
+<div id="prets" hx-get="/partials/prets" hx-trigger="every 30s">{% include "partials/_prets.html" %}</div>
+{% endblock %}

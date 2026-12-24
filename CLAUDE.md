@@ -1,4 +1,4 @@
-# CLAUDE.md — __titre__ (`__p__`)
+# CLAUDE.md — Pretti (`pretti`)
 
 Projet créé depuis `friponetgalopin/boilerplate`. Nous sommes deux, et nous travaillons par semaines :
 l'une construit un prototype, la suivante l'autre personne l'utilise et écrit ses retours.
@@ -116,4 +116,3 @@ produit paraît soigné, ce sont les preuves accumulées à l'usage, à trois en
 - `uv run dev` (local, http://localhost:8000), `uv run check` (lint + tests, refusé au push s'il échoue),
   `uv run shot` (captures à regarder). `git push` sur `main` met en ligne.
 - Aucun build, aucun CDN, pas de style ni de JS dans le HTML, fichiers de moins de 400 lignes : voir STACK.md §1.
-- Projet pas encore initialisé (`__p__` dans pyproject.toml) : suivre STACK.md §17.

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, button %}
+{% block title %}Bienvenue — Pretti{% endblock %}
+{% block body %}
+<main class="door">
+  <form class="tag-panel stack-m" method="post" action="/inscription">
+    <h1>Enchanté !</h1>
+    {% include "partials/_identite.html" %}
+    {{ button("Rejoindre mes voisins") }}
+    <p class="small"><a href="/connexion">Je suis déjà inscrit</a></p>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "cadre.html" %}
+{% from "macros.html" import field, button %}
+{% block title %}Mon profil — Pretti{% endblock %}
+{% block main %}
+<div class="narrow stack-l">
+  <form class="stack-m" method="post" action="/profil">
+    <h1>Mon profil</h1>
+    {% include "partials/_identite.html" %}
+    {{ button("Enregistrer") }}
+  </form>
+  <form method="post" action="/deconnexion">{{ button("Ce n'est pas moi, changer de prénom", "quiet") }}</form>
+</div>
+{% endblock %}

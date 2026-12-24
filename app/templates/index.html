@@ -1,12 +1,24 @@
-{% extends "base.html" %}
-{% block body %}
-<main class="page stack-l">
-  <header class="cluster spread">
-    <p class="strong">{{ config.TITLE }}</p>
-  </header>
-  <section class="stack-s">
-    <h1>{{ config.TITLE }}</h1>
-    <p class="muted">Projet créé avec la stack ebgn. Remplace cette page par le premier écran de la fiche projet.</p>
-  </section>
-</main>
+{% extends "cadre.html" %}
+{% from "macros.html" import button, icon %}
+{% block main %}
+<div class="stack-m">
+  <aside class="install" x-data="install" x-show="visible" x-cloak>
+    <p x-show="ios">Pour garder Pretti sous la main : <strong>Partager</strong>, puis <strong>Sur l'écran d'accueil</strong>.</p>
+    <p x-show="native">Garde Pretti sous la main.</p>
+    <button class="btn" type="button" x-show="native" x-on:click="add">Installer</button>
+    <button class="icon-btn" type="button" x-on:click="dismiss" aria-label="Ne plus proposer">{{ icon("croix") }}</button>
+  </aside>
+  <form class="search" action="/" method="get" hx-get="/partials/objets" hx-target="#resultats" hx-trigger="input delay:300ms, submit" hx-sync="this:replace">
+    <h1><label for="q">Il te manque quoi ?</label></h1>
+    <input id="q" class="search-input" type="search" name="q" value="{{ q }}" placeholder="Perceuse, tente, moule à gaufres" autocomplete="off" enterkeyhint="search">
+    {% if tags %}
+    <fieldset class="tags tags-scroll">
+      <legend class="visually-hidden">Filtrer par tag</legend>
+      <label class="tag"><input type="radio" name="tag" value=""{% if not tag %} checked{% endif %}><span>Tout</span></label>
+      {% for t in tags %}<label class="tag"><input type="radio" name="tag" value="{{ t }}"{% if t == tag %} checked{% endif %}><span>{{ t }}</span></label>{% endfor %}
+    </fieldset>
+    {% endif %}
+  </form>
+  <section id="resultats" aria-label="Objets de tes voisins">{% include "partials/_objets.html" %}</section>
+</div>
 {% endblock %}

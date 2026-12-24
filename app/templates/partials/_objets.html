@@ -1,0 +1,13 @@
+{% if items %}
+<ul class="shelf" id="objets">{% include "partials/_objets_suite.html" %}</ul>
+{% elif q or tag %}
+<div class="empty stack-s">
+  <p>Aucun voisin ne prête ça pour l'instant.</p>
+  <a class="btn" href="/">Voir tous les objets</a>
+</div>
+{% else %}
+<div class="empty stack-s">
+  <p>Tes voisins n'ont encore rien ajouté. Commence par un objet à toi : ils verront comment ça marche.</p>
+  <a class="btn btn-primary" href="/objets/nouveau">Ajouter un objet</a>
+</div>
+{% endif %}

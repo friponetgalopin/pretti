@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import button %}
+{% block title %}Code d'accès{% endblock %}
+{% block body %}
+<main class="door">
+  <form class="tag-panel stack-m" method="post" action="/code">
+    <h1>C'est quoi, le code ?</h1>
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="field{% if error %} has-error{% endif %}">
+      <span class="field-label">Code d'accès</span>
+      <input class="code-input" name="code" value="{{ code }}" required maxlength="12" autocomplete="one-time-code" inputmode="text"
+             autocapitalize="characters" spellcheck="false" {% if error %}aria-invalid="true" aria-describedby="code-error"{% endif %}>
+      {% if error %}<span class="field-error" id="code-error" role="alert">{{ error }}</span>{% endif %}
+    </label>
+    {{ button("Entrer") }}
+  </form>
+</main>
+{% endblock %}

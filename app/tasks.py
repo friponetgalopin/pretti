@@ -96,6 +96,18 @@ def _server():
         proc.wait(timeout=10)
 
 
+def _dev_cookies() -> dict[str, str]:
+    """Code donné et premier voisin de ./data connecté : sinon les captures ne montrent que la page du code."""
+    from app import acces, auth, db
+
+    db.init()
+    conn = db.connect()
+    row = conn.execute("SELECT min(id) AS id FROM user").fetchone()
+    cookies = {acces.COOKIE: acces.cookie_value(conn), auth.COOKIE: auth.session_value(conn, row["id"] or 0)}
+    conn.close()
+    return cookies
+
+
 def shot() -> None:
     """uv run shot [/chemin ...] → shots/<page>-mobile.png (390×844) et -desktop.png (1280×800)."""
     from playwright.sync_api import sync_playwright
@@ -105,10 +117,12 @@ def shot() -> None:
     out.mkdir(exist_ok=True)
     with _server() as url, sync_playwright() as p:
         browser = _browser(p)
+        cookies = [{"name": k, "value": v, "url": url} for k, v in _dev_cookies().items()]
         for path in pages:
             slug = path.strip("/").replace("/", "-") or "accueil"
             for label, w, h in (("mobile", 390, 844), ("desktop", 1280, 800)):
                 page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=2)
+                page.context.add_cookies(cookies)
                 page.goto(url + path, wait_until="networkidle")
                 page.wait_for_timeout(int(os.environ.get("SHOT_WAIT", "600")))
                 page.screenshot(path=out / f"{slug}-{label}.png", full_page=True)
@@ -123,7 +137,7 @@ def icons() -> None:
 
     icons_dir = ROOT / "app/static/icons"
     svg = (icons_dir / "icon.svg").read_text()
-    bg = os.environ.get("ICON_BG", "#fbfbf9")
+    bg = os.environ.get("ICON_BG", "#a9d0e6")
     targets = [  # (fichier, taille, part de la taille occupée par le dessin, fond)
         ("icon-192.png", 192, 1.0, "transparent"),
         ("icon-512.png", 512, 1.0, "transparent"),
