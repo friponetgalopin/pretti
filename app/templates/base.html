@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ config.TITLE }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ config.TITLE }}{% endblock %}">
+  <meta name="theme-color" content="#fbfbf9">
+  {# HTMX sous CSP stricte : pas d'évaluation, pas de style injecté #}
+  <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{{ static('icons/icon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ static('icons/apple-touch-icon.png') }}">
+  <link rel="preload" href="{{ static('fonts/inter.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ static('css/app.css') }}">
+  <script src="{{ static('vendor/htmx.min.js') }}" defer></script>
+  {% block vendor %}{% endblock %}  {# libs d'une page (îlots), avant app.js et Alpine #}
+  <script src="{{ static('js/app.js') }}" defer></script>  {# avant Alpine : déclare les composants #}
+  <script src="{{ static('vendor/alpine-csp.min.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body hx-boost="false">
+  {% block body %}{% endblock %}
+  <div id="toast" class="toast" x-cloak role="status" aria-live="polite" x-data="toast" x-show="visible" x-text="message" x-on:toast.window="show"></div>
+</body>
+</html>

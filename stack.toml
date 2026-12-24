@@ -1,0 +1,12 @@
+# Lu par stack-deploy (sur le VPS) à chaque déploiement. Tout est optionnel.
+
+[site]
+# domain = "__p__.ebgn.fr"    # par défaut : <nom du dépôt>.<STACK_DOMAIN du VPS>
+# aliases = ["www.exemple.fr"] # autres domaines servis par le même site (DNS à pointer vers le VPS)
+public = true                  # false : robots Disallow + en-tête noindex (outil interne)
+
+# Tâches planifiées : un timer systemd par entrée, lancé comme l'utilisateur du projet.
+# [[timer]]
+# name = "rappel"                     # [a-z0-9-]
+# on = "Mon..Fri *-*-* 11:30:00"      # syntaxe OnCalendar de systemd, fuseau Europe/Paris
+# run = "notify first"                # → uv run __p__ notify first

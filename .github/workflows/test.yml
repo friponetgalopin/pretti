@@ -1,0 +1,34 @@
+# Tests du boilerplate : une copie initialisée doit passer `uv run check`, les scripts infra passent
+# shellcheck, le garde-fou bloque ce qu'il doit bloquer. Retiré des projets par init_project.py.
+name: test
+
+on: { push: {}, pull_request: {}, workflow_dispatch: {} }
+
+jobs:
+  modele:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Initialiser une copie et la vérifier
+        run: |
+          rsync -a --exclude .git ./ "$RUNNER_TEMP/demo/"
+          cd "$RUNNER_TEMP/demo"
+          python3 scripts/init_project.py demo --titre "Démo"
+          test ! -e infra && test ! -e .github/workflows/vps.yml
+          uv lock && uv run vendor && uv run check
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: shellcheck infra/stack-deploy infra/stack-backup infra/bootstrap.sh
+      - run: python3 -m py_compile infra/stack-notify .claude/hooks/garde_fou.py scripts/init_project.py
+      - name: Garde-fou
+        run: |
+          set +e
+          echo '{"tool_name":"Bash","tool_input":{"command":"npm install x"}}' | python3 .claude/hooks/garde_fou.py; test $? -eq 2 || exit 1
+          echo '{"tool_name":"Bash","tool_input":{"command":"cd mobile && npm ci"}}' | python3 .claude/hooks/garde_fou.py; test $? -eq 0 || exit 1
+          echo "garde-fou OK"

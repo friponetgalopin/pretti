@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# stack-backup — sauvegarde nocturne de toutes les données des projets, hors du VPS (restic).
+#
+# Pour chaque projet inscrit dans /etc/stack/ports : copie cohérente des bases SQLite (API de sauvegarde
+# en ligne, sans arrêter le service) + copie des autres fichiers de data/, puis restic vers le dépôt
+# distant (RESTIC_REPOSITORY dans /etc/stack/secrets.env). Lancé par stack-backup.timer (03:30).
+#
+# Restaurer : voir la référence deploy du skill (restic restore latest --target /tmp/restore …).
+set -euo pipefail
+set -a
+# shellcheck disable=SC1091
+source /etc/stack/stack.env
+# shellcheck disable=SC1091
+[[ -f /etc/stack/secrets.env ]] && source /etc/stack/secrets.env
+set +a
+
+if [[ -z ${RESTIC_REPOSITORY:-} || -z ${RESTIC_PASSWORD:-} ]]; then
+  echo "Sauvegarde distante non configurée (RESTIC_REPOSITORY / RESTIC_PASSWORD) : rien à faire."
+  exit 0
+fi
+export AWS_ACCESS_KEY_ID="${RESTIC_AWS_ACCESS_KEY_ID:-}"
+export AWS_SECRET_ACCESS_KEY="${RESTIC_AWS_SECRET_ACCESS_KEY:-}"
+
+trap 'stack-notify -p high --email "Sauvegarde échouée" "stack-backup a échoué ($(date +%F)). journalctl -u stack-backup" || true' ERR
+
+STAGE=/var/backups/stack/staging
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+chmod 700 /var/backups/stack
+
+while read -r name _port; do
+  data="/home/$name/data"
+  [[ -d $data ]] || continue
+  mkdir -p "$STAGE/$name"
+  rsync -a --exclude '*.sqlite3' --exclude '*.sqlite3-wal' --exclude '*.sqlite3-shm' --exclude 'drain-*' "$data/" "$STAGE/$name/"
+  for db in "$data"/*.sqlite3; do
+    [[ -e $db ]] || continue
+    python3 - "$db" "$STAGE/$name/$(basename "$db")" <<'PY'
+import sqlite3, sys
+src, dst = sqlite3.connect(sys.argv[1]), sqlite3.connect(sys.argv[2])
+src.backup(dst)
+dst.close(); src.close()
+PY
+  done
+  echo "  ✔ $name"
+done < /etc/stack/ports
+
+restic cat config >/dev/null 2>&1 || restic init
+restic backup --quiet --tag nightly --host vps "$STAGE"
+restic forget --quiet --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+if [[ $(date +%u) == 7 ]]; then restic check --read-data-subset=5% ; fi  # contrôle hebdomadaire
+rm -rf "$STAGE"
+echo "✔ Sauvegarde terminée"

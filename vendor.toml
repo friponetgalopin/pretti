@@ -1,0 +1,33 @@
+# Bibliothèques figées : version exacte, archive npm, sha256 de l'archive, fichier ou dossier extrait.
+# Ajouter une entrée : uv run vendor --sha <url de l'archive>, puis uv run vendor.
+# Règles (référence vendor du skill) : le natif d'abord ; un fichier sans dépendances ; enveloppé dans un seul
+# composant ; noté dans COLLABORATION.md avec la raison (STACK.md §10).
+
+[htmx]
+version = "2.0.11"
+url = "https://registry.npmjs.org/htmx.org/-/htmx.org-2.0.11.tgz"
+sha256 = "165a2655073e9e6e55e307a7c74e8ebcdb76afb7701f9c16cfd106a13add408e"
+extract = "package/dist/htmx.min.js"
+to = "app/static/vendor/htmx.min.js"
+
+[alpine-csp]
+# Build CSP d'Alpine : aucune évaluation de code arbitraire, la logique vit dans app.js (Alpine.data).
+version = "3.17.6"
+url = "https://registry.npmjs.org/@alpinejs/csp/-/csp-3.17.6.tgz"
+sha256 = "b15aa0c44fef72a1caa3e796c76d57055399b04bd7b50003ed3aa1bfd9937f2b"
+extract = "package/dist/cdn.min.js"
+to = "app/static/vendor/alpine-csp.min.js"
+
+[inter]
+version = "5.3.0"
+url = "https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.0.tgz"
+sha256 = "d26710dd38e7217484a1d47ee76c024977ec550548876f26d06ed1844af09a14"
+extract = "package/files/inter-latin-wght-normal.woff2"
+to = "app/static/fonts/inter.woff2"
+
+[inter-licence]
+version = "5.3.0"
+url = "https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.0.tgz"
+sha256 = "d26710dd38e7217484a1d47ee76c024977ec550548876f26d06ed1844af09a14"
+extract = "package/LICENSE"
+to = "app/static/fonts/OFL.txt"

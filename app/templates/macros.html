@@ -1,0 +1,17 @@
+{# Macros réutilisées ≥ 3 fois. Importer : {% from "macros.html" import field, button %} #}
+
+{% macro field(name, label, value="", type="text", error=None, required=False, hint=None) -%}
+<label class="field{% if error %} has-error{% endif %}">
+  <span class="field-label">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</span>
+  <input name="{{ name }}" type="{{ type }}" value="{{ value }}"{% if required %} required{% endif %}
+         {% if error %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if hint and not error %}<span class="field-hint">{{ hint }}</span>{% endif %}
+  {% if error %}<span class="field-error" id="{{ name }}-error">{{ error }}</span>{% endif %}
+</label>
+{%- endmacro %}
+
+{% macro button(label, kind="primary", type="submit") -%}
+<button class="btn btn-{{ kind }}" type="{{ type }}">
+  <span>{{ label }}</span><span class="htmx-indicator spinner" aria-hidden="true"></span>
+</button>
+{%- endmacro %}

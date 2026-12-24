@@ -1,0 +1,44 @@
+[project]
+name = "__p__"
+version = "0.1.0"
+description = "__titre__"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.12",
+]
+
+[project.scripts]
+__p__  = "app.cli:main"     # CLI de prod : serve, init (appelée par systemd et stack-deploy)
+dev    = "app.tasks:dev"     # serveur local, rechargement auto, http://localhost:8000
+check  = "app.tasks:check"   # ruff + tests : exactement ce que lance la CI
+test   = "app.tasks:test"    # tests seuls (arguments passés à pytest)
+fmt    = "app.tasks:fmt"     # formatage + corrections automatiques
+shot   = "app.tasks:shot"    # captures 390×844 et 1280×800 dans shots/
+vendor = "app.tasks:vendor"  # télécharge / vérifie les libs figées (vendor.toml)
+icons  = "app.tasks:icons"   # génère les icônes PNG depuis app/static/icons/icon.svg
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.8", "playwright>=1.48"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".claude", "mobile", "*.md"]  # garde-fou, projet Capacitor et docs : hors du lint Python
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["B008"]  # Depends() dans les valeurs par défaut : c'est le style FastAPI

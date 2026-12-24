@@ -1,0 +1,9 @@
+# Tests à chaque push ; mise en ligne sur la branche par défaut. Le détail est dans le workflow commun du
+# boilerplate (STACK.md §13). Ne pas modifier : corriger le workflow commun à la place.
+name: deploy
+on: { push: {}, workflow_dispatch: {} }
+jobs:
+  deploy:
+    if: github.repository != 'friponetgalopin/boilerplate'  # le modèle lui-même ne se déploie pas
+    uses: friponetgalopin/boilerplate/.github/workflows/deploy-commun.yml@main  # toujours la dernière version (STACK.md §13)
+    secrets: inherit

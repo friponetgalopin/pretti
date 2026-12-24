@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""stack-notify [-p low|default|high] [--email] "titre" "message"
+
+Alerte vers ton téléphone (ntfy) et/ou par e-mail (SMTP). Configuration : /etc/stack/secrets.env
+(NTFY_URL, NTFY_TOPIC, ALERT_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM).
+Règle : ntfy pour ce qui demande d'agir vite (panne, déploiement raté, disque plein) ;
+--email en plus pour ce qu'il faut garder ou qui est grave (sauvegarde ratée, résumé). Stdlib seulement.
+"""
+
+import argparse
+import json
+import os
+import smtplib
+import sys
+import urllib.request
+from email.message import EmailMessage
+from pathlib import Path
+
+PRIORITY = {"low": 2, "default": 3, "high": 5}
+
+
+def load_env() -> dict[str, str]:
+    env = dict(os.environ)
+    for f in ("/etc/stack/stack.env", "/etc/stack/secrets.env"):
+        p = Path(f)
+        if p.exists():
+            for line in p.read_text().splitlines():
+                if "=" in line and not line.lstrip().startswith("#"):
+                    k, v = line.split("=", 1)
+                    env.setdefault(k.strip(), v.strip().strip('"'))
+    return env
+
+
+def ntfy(env: dict, title: str, message: str, prio: str) -> None:
+    topic = env.get("NTFY_TOPIC")
+    if not topic:
+        return
+    body = json.dumps({"topic": topic, "title": title, "message": message, "priority": PRIORITY[prio]}).encode()
+    req = urllib.request.Request(env.get("NTFY_URL", "https://ntfy.sh"), data=body, method="POST")
+    req.add_header("Content-Type", "application/json")
+    urllib.request.urlopen(req, timeout=10)
+
+
+def email(env: dict, title: str, message: str) -> None:
+    to, host = env.get("ALERT_EMAIL"), env.get("SMTP_HOST")
+    if not (to and host):
+        return
+    msg = EmailMessage()
+    msg["Subject"] = f"[VPS] {title}"
+    msg["From"] = env.get("SMTP_FROM") or env.get("SMTP_USER") or to
+    msg["To"] = to
+    msg.set_content(message)
+    with smtplib.SMTP(host, int(env.get("SMTP_PORT", "587")), timeout=20) as s:
+        s.starttls()
+        if env.get("SMTP_USER"):
+            s.login(env["SMTP_USER"], env.get("SMTP_PASSWORD", ""))
+        s.send_message(msg)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="stack-notify")
+    ap.add_argument("-p", "--priority", choices=PRIORITY, default="default")
+    ap.add_argument("--email", action="store_true")
+    ap.add_argument("title")
+    ap.add_argument("message", nargs="?", default="")
+    a = ap.parse_args()
+    env = load_env()
+    errors = []
+    for send in [lambda: ntfy(env, a.title, a.message, a.priority)] + (
+        [lambda: email(env, a.title, a.message)] if a.email else []
+    ):
+        try:
+            send()
+        except Exception as e:  # une alerte ratée ne doit pas casser l'appelant
+            errors.append(repr(e))
+    for e in errors:
+        print(f"stack-notify : {e}", file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

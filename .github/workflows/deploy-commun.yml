@@ -1,0 +1,77 @@
+# Workflow commun, appelé par chaque projet (STACK.md §13) :
+#   jobs: { deploy: { uses: friponetgalopin/boilerplate/.github/workflows/deploy-commun.yml@main, secrets: inherit } }
+# Suivi par @main : chaque push ici touche tous les projets à leur déploiement suivant (STACK.md §13).
+# Tests sur toutes les branches ; mise en ligne seulement sur la branche par défaut.
+# Secrets de l'organisation : VPS_HOST, VPS_SSH_KEY (clé privée complète, lignes BEGIN/END comprises).
+name: deploy
+
+on:
+  workflow_call:
+    secrets:
+      VPS_HOST: { required: false }
+      VPS_SSH_KEY: { required: false }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - if: hashFiles('tests/test_navigateur_*.py') != ''  # tests dans un navigateur (STACK.md §10)
+        run: uv run playwright install --with-deps chromium
+      - run: uv run check
+
+  deploy:
+    needs: check
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: "deploy-${{ github.repository }}", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Envoyer le code et installer sur le VPS
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          NAME: ${{ github.event.repository.name }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ]; then
+            echo "::error::Secrets VPS_HOST / VPS_SSH_KEY absents (secrets de l'organisation, dépôt public requis sur l'offre gratuite)"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id && chmod 600 ~/.ssh/id
+          ssh-keyscan -T 15 "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          SSH="ssh -i $HOME/.ssh/id -o BatchMode=yes -o ConnectTimeout=15"
+          rsync -az --delete -e "$SSH" \
+            --exclude .git --exclude .github --exclude .venv --exclude data --exclude shots --exclude mobile --exclude .claude \
+            ./ "root@$HOST:/srv/stack/incoming/$NAME/"
+          set -o pipefail
+          $SSH "root@$HOST" stack-deploy "$NAME" "${GITHUB_SHA::7}" | tee "$RUNNER_TEMP/deploy.log"
+      - name: Vérifier depuis Internet (DNS, certificat, /healthz)
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          DOMAIN="$(sed -n 's|.*En ligne : https://\([^ ]*\).*|\1|p' "$RUNNER_TEMP/deploy.log" | tail -1)"
+          IP="$(getent ahostsv4 "$DOMAIN" | awk 'NR==1 { print $1 }')"
+          VPS="$(getent ahostsv4 "$HOST" | awk 'NR==1 { print $1 }')"
+          if [ -z "$IP" ]; then
+            echo "::error::$DOMAIN n'existe pas dans le DNS : créer un enregistrement A (ou le joker *) vers l'IP du VPS"
+            exit 1
+          elif [ "$IP" != "$VPS" ]; then
+            echo "::error::$DOMAIN pointe vers $IP, pas vers le VPS : corriger l'enregistrement A chez l'hébergeur DNS"
+            exit 1
+          fi
+          echo "DNS : $DOMAIN pointe bien vers le VPS"
+          for _ in $(seq 1 12); do  # le premier certificat peut prendre une minute
+            if curl -fsS -m 10 "https://$DOMAIN/healthz" | grep -q '"ok":true'; then
+              echo "✔ https://$DOMAIN répond"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::https://$DOMAIN ne répond pas (certificat ?) ; détail ci-dessous"
+          curl -sv -m 10 "https://$DOMAIN/healthz" 2>&1 | tail -15
+          exit 1

@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+data/
+shots/
+mobile/node_modules/
+mobile/ios/App/Pods/
+mobile/android/.gradle/
