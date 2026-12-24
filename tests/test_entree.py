@@ -1,5 +1,7 @@
 """Prénom, inscription, adresse approximative, profil."""
 
+import urllib.error
+
 from app import geo
 
 LEA = {"name": " Léa ", "address": "80 bis rue Paul Bellamy, Nantes", "contact": "06 12 34 56 78"}
@@ -41,6 +43,22 @@ def test_inscription_refusee_garde_la_saisie(client, conn):
     assert conn.execute("SELECT count(*) FROM user").fetchone()[0] == 0
 
 
+def test_adresse_ambigue_a_choisir(client, conn):
+    r = client.post("/inscription", data={**LEA, "address": "rue de la Paix"})
+    assert r.status_code == 400 and "Touche la tienne" in r.text
+    assert 'data-label="Place de la Paix, 44000 Nantes"' in r.text
+    assert client.post("/inscription", data={**LEA, "address": "Rue de la Paix, 44000 Nantes"}).status_code == 303
+    assert conn.execute("SELECT lat FROM user").fetchone()[0] == 47.215
+
+
+def test_adresse_refusee_par_le_service(client, conn, monkeypatch):
+    def refuse(_params):
+        raise urllib.error.HTTPError("", 400, "Bad Request", {}, None)
+
+    monkeypatch.setattr(geo, "_fetch", refuse)
+    assert "introuvable" in client.post("/inscription", data={**LEA, "address": "((("}).text
+
+
 def test_inscription_sans_geocodage(client, conn, monkeypatch):
     def down(_params):
         raise OSError
@@ -72,6 +90,7 @@ def test_numero_retire():
         "12 rue des Lilas": "rue des Lilas",
         "3 avenue Foch": "avenue Foch",
         "7b, rue X": "rue X",
+        "44000 Nantes": "44000 Nantes",
         "rue du 8 mai 1945": "rue du 8 mai 1945",
     }.items():
         assert geo.without_number(given) == kept

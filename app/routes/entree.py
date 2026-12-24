@@ -78,8 +78,12 @@ def read_profile(name: str, address: str, contact: str) -> tuple[dict, dict]:
         except geo.Unavailable:  # le numéro n'est jamais gardé, même sans le service
             values["address"] = geo.without_number(address)[:120]
         else:
-            if places:
-                values |= {"address": places[0]["label"], "lat": places[0]["lat"], "lon": places[0]["lon"]}
+            exact = [p for p in places if p["label"].casefold() == values["address"].casefold()]
+            if place := next(iter(exact), places[0] if len(places) == 1 else None):
+                values |= {"address": place["label"], "lat": place["lat"], "lon": place["lon"]}
+            elif places:  # ne jamais choisir à la place de la personne : la même rue existe dans dix villes
+                errors["address"] = "Plusieurs adresses correspondent. Touche la tienne dans la liste."
+                values["places"] = places
             else:
                 errors["address"] = "Cette adresse est introuvable. Écris ta rue puis ta ville."
     return values, errors

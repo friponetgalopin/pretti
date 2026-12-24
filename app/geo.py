@@ -6,12 +6,13 @@ import json
 import logging
 import math
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 
 log = logging.getLogger(__name__)
 URL = "https://data.geopf.fr/geocodage/search"
-NUMBER = re.compile(r"^\s*\d+\s*(bis|ter|quater|[a-d])?\b[\s,]*", re.IGNORECASE)
+NUMBER = re.compile(r"^\s*\d{1,4}\s*(bis|ter|quater|[a-d])?\b[\s,]*", re.IGNORECASE)  # 5 chiffres = code postal, gardé
 
 
 class Unavailable(Exception):
@@ -43,6 +44,10 @@ def search(address: str) -> list[dict]:
         return []
     try:
         places = [_place(f) for f in _fetch({"q": query[:200], "limit": 5, "autocomplete": 1})["features"]]
+    except urllib.error.HTTPError as e:
+        if e.code == 400:  # texte que le service refuse (« ((( ») : une adresse introuvable, pas une panne
+            return []
+        raise Unavailable from e
     except (OSError, ValueError, KeyError, TypeError) as e:
         log.warning("Géocodage indisponible : %s", e.__class__.__name__)
         raise Unavailable from e

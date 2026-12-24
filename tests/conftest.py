@@ -15,7 +15,12 @@ def data_dir(tmp_path, monkeypatch):
     return tmp_path
 
 
-PLACES = {"bellamy": ("Rue Paul Bellamy", 47.2261, -1.5561), "crébillon": ("Rue Crébillon", 47.2131, -1.5612)}
+PLACES = {
+    "bellamy": ("Rue Paul Bellamy", 47.2261, -1.5561),
+    "crébillon": ("Rue Crébillon", 47.2131, -1.5612),
+    "rue de la paix": ("Rue de la Paix", 47.2151, -1.5552),
+    "paix": ("Place de la Paix", 47.2301, -1.5702),
+}
 
 
 def fake_geocoder(params):

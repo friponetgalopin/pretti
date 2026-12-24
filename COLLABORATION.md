@@ -37,7 +37,8 @@ Format d'une entrée :
   iPhone n'a pas les cookies de Safari : il faut pouvoir se retrouver en un geste. Limite : qui a le code peut prendre
   le prénom d'un autre — écarté pour l'instant : lien magique par e-mail (demande un SMTP).
 - Décision : géocodage public de l'IGN, appelé par le serveur — sans clé, français, et c'est ce qui permet de trier par
-  distance. Le numéro est retiré avant l'envoi et jamais gardé. Service en panne : inscription acceptée, sans distance —
+  distance. Le numéro est retiré avant l'envoi et jamais gardé. Plusieurs réponses : la personne
+  choisit dans la liste. Service en panne : inscription acceptée, sans distance —
   écartés : adresse en texte libre (pas de tri), position GPS du téléphone (trop précise, demande une permission).
 - Décision : contact (téléphone ou e-mail) montré aux deux personnes seulement tant que le prêt est en cours.
 - Décision : « un seul prêt à la fois par objet » est garanti par un index unique, pas par le code — deux instances

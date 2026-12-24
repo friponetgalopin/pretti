@@ -9,7 +9,7 @@
     {% if errors.address %}<span class="field-error" id="address-error">{{ errors.address }}</span>
     {% else %}<span class="field-hint">Le numéro n'est jamais gardé. Tes voisins voient la rue.</span>{% endif %}
   </label>
-  <div id="adresses" x-ref="list" x-on:click="pick" aria-live="polite"></div>
+  <div id="adresses" x-ref="list" x-on:click="pick" aria-live="polite">{% with places = values.places %}{% include "partials/_adresses.html" %}{% endwith %}</div>
 </div>
 {{ field("contact", "Ton téléphone ou ton e-mail", values.contact or "", error=errors.contact, required=True, maxlength=120,
          hint="Montré seulement à la personne avec qui un prêt est en cours.") }}
